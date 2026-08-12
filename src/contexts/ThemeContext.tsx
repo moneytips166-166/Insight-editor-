@@ -13,8 +13,8 @@ const Ctx = createContext<ThemeCtx>({ theme: "dark", toggle: () => {} });
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem(THEME_KEY);
-    // DEFAULT = LIGHT (matches the reference screenshots). Dark is opt-in.
-    return saved === "dark" ? "dark" : "light";
+    // DEFAULT = DARK (matches the 2026 Instagram screenshots).
+    return saved === "light" ? "light" : "dark";
   });
 
   useEffect(() => {

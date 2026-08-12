@@ -1,9 +1,18 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import { useApp } from "../contexts/AppContext";
 import { formatCount } from "../utils/dateHelpers";
-import { HeartIcon, CommentIcon, ShareIcon, DotsIcon, MusicIcon, PlayIcon, BoltIcon } from "../components/common/icons";
+import {
+  HeartIcon,
+  CommentIcon,
+  ShareIcon,
+  MenuIcon,
+  PlusIcon,
+  FriendsToggleIcon,
+} from "../components/common/icons";
 import { CommentsModal } from "../components/home/CommentsModal";
 import { ShareSheet } from "../components/common/ShareSheet";
+import { ReelOptionsSheet } from "../components/common/ReelOptionsSheet";
+import { PostCreator } from "../components/home/PostCreator";
 import { useToast } from "../contexts/ToastContext";
 import type { Post as PostType } from "../types";
 
@@ -12,15 +21,16 @@ export function ReelsPage() {
   const toast = useToast();
   const containerRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [tab, setTab] = useState<"reels" | "friends">("reels");
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
   const [burst, setBurst] = useState<Record<string, boolean>>({});
   const [commentsFor, setCommentsFor] = useState<PostType | null>(null);
   const [shareFor, setShareFor] = useState<string | null>(null);
+  const [optionsFor, setOptionsFor] = useState<string | null>(null);
+  const [creatorOpen, setCreatorOpen] = useState(false);
   const lastTap = useRef<Record<string, number>>({});
 
-  // IntersectionObserver: track which reel is on screen
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -37,12 +47,7 @@ export function ReelsPage() {
     );
     container.querySelectorAll("[data-index]").forEach((el) => obs.observe(el));
     return () => obs.disconnect();
-  }, [reels.length]);
-
-  useEffect(() => {
-    const t = window.setTimeout(() => setPlaying(true), 250);
-    return () => window.clearTimeout(t);
-  }, [active]);
+  }, [reels.length, tab]);
 
   const onLike = useCallback(
     (id: string) => {
@@ -52,7 +57,6 @@ export function ReelsPage() {
     [liked]
   );
 
-  /** double-tap the reel image → like + burst */
   const onTap = (id: string) => {
     const now = Date.now();
     const prev = lastTap.current[id] ?? 0;
@@ -67,15 +71,54 @@ export function ReelsPage() {
     lastTap.current[id] = now;
   };
 
+  const list = tab === "reels" ? reels : [];
+
   return (
-    <div className="relative h-[100dvh] overflow-hidden">
-      <div className="absolute left-4 top-3 z-20 flex items-center gap-1.5 text-sm font-semibold text-white drop-shadow">
-        <PlayIcon size={18} />
-        Reels
+    <div className="relative h-full min-h-0 flex-1 overflow-hidden bg-black text-white">
+      {/* header — + | Reels   Friends [toggle] */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-3 pt-3">
+        <button
+          onClick={() => setCreatorOpen(true)}
+          className="pointer-events-auto text-white drop-shadow"
+          aria-label="Create"
+        >
+          <PlusIcon size={26} />
+        </button>
+        <div className="pointer-events-auto flex items-center gap-3">
+          <button
+            onClick={() => setTab("reels")}
+            className={`text-[16px] font-bold drop-shadow ${tab === "reels" ? "text-white" : "text-white/50"}`}
+          >
+            Reels
+          </button>
+          <button
+            onClick={() => {
+              setTab("friends");
+              toast.show("Friends reels");
+            }}
+            className={`flex items-center gap-1.5 text-[16px] font-semibold drop-shadow ${
+              tab === "friends" ? "text-white" : "text-white/50"
+            }`}
+          >
+            Friends
+            <FriendsToggleIcon size={28} className={tab === "friends" ? "text-white" : "text-white/70"} />
+          </button>
+        </div>
+        <span className="w-[26px]" />
       </div>
 
-      <div ref={containerRef} className="h-full snap-y snap-mandatory overflow-y-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {reels.map((reel, i) => {
+      {tab === "friends" && (
+        <div className="flex h-full flex-col items-center justify-center px-8 text-center">
+          <p className="text-[18px] font-bold">No friend reels yet</p>
+          <p className="mt-1 text-[13px] text-white/60">Reels from people you follow will show up here.</p>
+        </div>
+      )}
+
+      <div
+        ref={containerRef}
+        className="h-full snap-y snap-mandatory overflow-y-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {list.map((reel, i) => {
           const isActive = i === active;
           const fakePost: PostType = {
             id: reel.id,
@@ -103,86 +146,81 @@ export function ReelsPage() {
                 alt=""
                 draggable={false}
                 onPointerUp={() => onTap(reel.id)}
-                className={`h-full w-full cursor-pointer select-none object-cover transition-all duration-500 ${isActive ? "scale-100" : "scale-105"}`}
+                className={`h-full w-full cursor-pointer select-none object-cover transition-all duration-500 ${
+                  isActive ? "scale-100" : "scale-105"
+                }`}
               />
               {burst[reel.id] && (
                 <span className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 animate-[heartBurst_.7s_ease-out_forwards] text-white drop-shadow-2xl">
                   <HeartIcon size={110} filled />
                 </span>
               )}
-              {/* gradient overlays */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/70 to-transparent" />
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/50 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black/80 to-transparent" />
 
-              {/* right action rail */}
-              <div className="absolute bottom-16 right-2.5 z-10 flex flex-col items-center gap-5 text-white">
-                <div className="flex flex-col items-center gap-1">
-                  <span className="block h-9 w-9 rounded-full bg-[conic-gradient(#f09433,#e6683c,#dc2743,#cc2366,#bc1888,#f09433)] p-[2px]">
-                    <img src={reel.avatar} alt="" className="h-full w-full rounded-full object-cover" />
-                  </span>
-                  <span className="flex items-center gap-0.5 rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-black">
-                    Follow <BoltIcon size={10} />
-                  </span>
-                </div>
+              {/* right action rail — like, comment, share, menu */}
+              <div className="absolute bottom-24 right-2.5 z-10 flex flex-col items-center gap-5 text-white">
                 <button onClick={() => onLike(reel.id)} className="flex flex-col items-center gap-1" aria-label="Like reel">
                   <HeartIcon size={30} filled={!!liked[reel.id]} className={`${liked[reel.id] ? "text-red-500" : ""} drop-shadow`} />
-                  <span className="text-xs font-semibold drop-shadow">
+                  <span className="text-[12px] font-semibold drop-shadow">
                     {formatCount(reel.likes + (likeCounts[reel.id] ?? 0))}
                   </span>
                 </button>
                 <button onClick={() => setCommentsFor(fakePost)} className="flex flex-col items-center gap-1" aria-label="Comment">
                   <CommentIcon size={29} className="drop-shadow" />
-                  <span className="text-xs font-semibold drop-shadow">{formatCount(reel.comments)}</span>
+                  <span className="text-[12px] font-semibold drop-shadow">{formatCount(reel.comments)}</span>
                 </button>
                 <button onClick={() => setShareFor(reel.id)} className="flex flex-col items-center gap-1" aria-label="Share">
-                  <ShareIcon size={29} className="drop-shadow" />
-                  <span className="text-xs font-semibold drop-shadow">{formatCount(reel.shares)}</span>
+                  <ShareIcon size={28} className="drop-shadow" />
                 </button>
-                <button onClick={() => toast.show("Reel options")} aria-label="More options">
-                  <DotsIcon size={24} className="drop-shadow" />
+                <button onClick={() => setOptionsFor(reel.id)} aria-label="More options">
+                  <MenuIcon size={24} className="drop-shadow" />
                 </button>
               </div>
 
-              {/* bottom overlay */}
-              <div className="absolute bottom-4 left-3 right-14 z-10 text-white">
-                <button
-                  className="text-sm font-bold drop-shadow"
-                  onClick={() => toast.show(`Viewing @${reel.username}`)}
-                >
+              <div className="absolute bottom-16 left-3 right-14 z-10 text-white">
+                <button className="text-[14px] font-bold drop-shadow" onClick={() => toast.show(`Viewing @${reel.username}`)}>
                   {reel.username}
                 </button>
-                <p className="mt-1 line-clamp-2 text-[13px] drop-shadow">{reel.caption}</p>
-                <button
-                  onClick={() => toast.show("Now playing: " + reel.music)}
-                  className="mt-1.5 flex items-center gap-1.5 text-[12px] font-medium text-white/90 drop-shadow"
-                >
-                  <MusicIcon size={13} />
-                  <span className="truncate">{reel.music}</span>
+                <button onClick={() => toast.show(reel.caption)} className="mt-0.5 block text-[13px] text-white/80 drop-shadow">
+                  See more
                 </button>
               </div>
-
-              {/* paused hint */}
-              {isActive && !playing && (
-                <div className="absolute inset-0 z-10 flex items-center justify-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm">
-                    <PlayIcon size={30} />
-                  </span>
-                </div>
-              )}
             </section>
           );
         })}
       </div>
 
-      {/* overlays */}
-      {commentsFor && (
-        <CommentsModal post={commentsFor} open onClose={() => setCommentsFor(null)} />
-      )}
+      {commentsFor && <CommentsModal post={commentsFor} open onClose={() => setCommentsFor(null)} />}
       <ShareSheet
         open={!!shareFor}
         onClose={() => setShareFor(null)}
         username={reels.find((r) => r.id === shareFor)?.username}
       />
+      <ReelOptionsSheet
+        open={!!optionsFor}
+        onClose={() => setOptionsFor(null)}
+        liked={optionsFor ? !!liked[optionsFor] : false}
+        onUnlike={() => optionsFor && onLike(optionsFor)}
+        onComment={() => {
+          const reel = reels.find((r) => r.id === optionsFor);
+          if (!reel) return;
+          setCommentsFor({
+            id: reel.id,
+            username: reel.username,
+            avatar: reel.avatar,
+            image: reel.image,
+            caption: reel.caption,
+            likes: reel.likes,
+            comments: reel.comments,
+            views: 0,
+            shares: reel.shares,
+            saves: 0,
+            createdAt: Date.now(),
+            isLiked: !!liked[reel.id],
+          });
+        }}
+      />
+      <PostCreator open={creatorOpen} onClose={() => setCreatorOpen(false)} />
     </div>
   );
 }

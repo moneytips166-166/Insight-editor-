@@ -1,5 +1,4 @@
 import { useEffect, type ReactNode } from "react";
-import { CloseIcon } from "./icons";
 
 interface Props {
   open: boolean;
@@ -27,11 +26,11 @@ export function BottomSheet({ open, onClose, title, children }: Props) {
       aria-modal="true"
     >
       <div
-        className="w-full max-w-[430px] animate-[sheetUp_.28s_ease-out] rounded-t-2xl border-t border-border bg-card pb-6"
+        className="w-full max-w-[430px] animate-[sheetUp_.28s_ease-out] rounded-t-[20px] bg-[#1c1c1e] pb-6 text-white dark:bg-[#1c1c1e]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-border" />
-        {title && <h3 className="px-5 pb-1 pt-3 text-center text-sm font-bold text-primary">{title}</h3>}
+        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-white/25" />
+        {title && <h3 className="px-5 pb-1 pt-3 text-center text-sm font-bold text-white">{title}</h3>}
         {children}
       </div>
     </div>
@@ -50,12 +49,12 @@ export function SheetRow({ icon, label, sub, onClick, danger }: SheetRowProps) {
   return (
     <button
       onClick={onClick}
-      className="flex w-full items-center gap-3.5 px-5 py-3 text-left transition-colors hover:bg-secondary"
+      className="flex w-full items-center gap-3.5 px-5 py-3.5 text-left transition-colors hover:bg-white/5"
     >
-      {icon && <span className={`shrink-0 ${danger ? "text-red-500" : "text-secondary-ink"}`}>{icon}</span>}
+      {icon && <span className={`shrink-0 ${danger ? "text-red-500" : "text-white/90"}`}>{icon}</span>}
       <span className="min-w-0 flex-1">
-        <span className={`block text-sm font-medium ${danger ? "text-red-500" : "text-primary"}`}>{label}</span>
-        {sub && <span className="block text-xs text-quaternary">{sub}</span>}
+        <span className={`block text-[15px] font-normal ${danger ? "text-red-500" : "text-white"}`}>{label}</span>
+        {sub && <span className="block text-xs text-white/45">{sub}</span>}
       </span>
     </button>
   );
@@ -65,7 +64,7 @@ export function SheetCancel({ onClose }: { onClose: () => void }) {
   return (
     <button
       onClick={onClose}
-      className="mt-1 w-full border-t border-border py-3 text-center text-sm font-bold text-primary"
+      className="mt-1 w-full border-t border-white/10 py-3 text-center text-sm font-bold text-white"
     >
       Cancel
     </button>

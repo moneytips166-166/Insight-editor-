@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { HeartIcon, PlusIcon } from "../common/icons";
+import { HeartIcon, PlusIcon, ChevronDownIcon } from "../common/icons";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useToast } from "../../contexts/ToastContext";
 
@@ -17,9 +17,8 @@ const SECRET_TAP_WINDOW = 1500;
 const SECRET_TAP_COUNT = 3;
 
 /**
- * Home header — matches the reference screenshot: [ + ] Instagram ♡
- * - Long-press the wordmark → Profile Clone
- * - SECRET SPOT: triple-tap the wordmark → switch theme (light ⇄ black)
+ * Home header — matches the 2026 Instagram screenshot:
+ *   [ +  Instagram ▾ ]                         [ ♡ ]
  */
 export function Header({ onNotifications, onPlus, onLongPressLogo, notificationCount = 0 }: Props) {
   const { theme, toggle } = useTheme();
@@ -27,9 +26,12 @@ export function Header({ onNotifications, onPlus, onLongPressLogo, notificationC
   const timer = useRef<number | null>(null);
   const taps = useRef<number[]>([]);
 
-  useEffect(() => () => {
-    if (timer.current) window.clearTimeout(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) window.clearTimeout(timer.current);
+    },
+    []
+  );
 
   const startPress = () => {
     if (!onLongPressLogo) return;
@@ -56,47 +58,45 @@ export function Header({ onNotifications, onPlus, onLongPressLogo, notificationC
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-bg">
-      <div className="grid h-11 grid-cols-[1fr_auto_1fr] items-center px-3">
-        {/* left: + */}
-        <button
-          onClick={onPlus}
-          className="justify-self-start rounded-lg p-1 text-primary transition-transform hover:scale-110 active:scale-90"
-          aria-label="Create post"
-        >
-          <PlusIcon size={26} />
-        </button>
-
-        {/* center: Instagram wordmark — LONG PRESS to clone, TRIPLE-TAP to switch theme */}
-        <button
-          onPointerDown={startPress}
-          onPointerUp={endPress}
-          onPointerLeave={endPress}
-          onPointerCancel={endPress}
-          onClick={onWordmarkTap}
-          onContextMenu={(e) => e.preventDefault()}
-          className="ig-wordmark rounded-lg px-2 py-0.5 text-[22px] leading-none text-primary transition-transform active:scale-95"
-          aria-label="Instagram (long press: clone profile · triple tap: theme)"
-          title="Long press to clone a public profile"
-        >
-          Instagram
-        </button>
-
-        {/* right: heart */}
-        <div className="flex items-center justify-self-end gap-3">
+    <header className="sticky top-0 z-30 bg-bg">
+      <div className="flex h-11 items-center justify-between px-3">
+        <div className="flex min-w-0 items-center gap-1.5">
           <button
-            onClick={onNotifications}
-            className="relative text-primary transition-colors hover:text-secondary-ink"
-            aria-label="Notifications"
+            onClick={onPlus}
+            className="rounded-lg p-0.5 text-primary transition-transform hover:scale-110 active:scale-90"
+            aria-label="Create"
           >
-            <HeartIcon size={26} />
-            {notificationCount > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                {notificationCount}
-              </span>
-            )}
+            <PlusIcon size={26} />
+          </button>
+
+          <button
+            onPointerDown={startPress}
+            onPointerUp={endPress}
+            onPointerLeave={endPress}
+            onPointerCancel={endPress}
+            onClick={onWordmarkTap}
+            onContextMenu={(e) => e.preventDefault()}
+            className="flex items-center gap-0.5 rounded-lg py-0.5 text-primary transition-transform active:scale-95"
+            aria-label="Instagram (long press: clone profile · triple tap: theme)"
+            title="Long press to clone a public profile"
+          >
+            <span className="ig-wordmark text-[26px] leading-none">Instagram</span>
+            <ChevronDownIcon size={14} className="mt-1 text-primary" />
           </button>
         </div>
+
+        <button
+          onClick={onNotifications}
+          className="relative p-0.5 text-primary transition-colors hover:text-secondary-ink"
+          aria-label="Notifications"
+        >
+          <HeartIcon size={26} />
+          {notificationCount > 0 && (
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+              {notificationCount}
+            </span>
+          )}
+        </button>
       </div>
     </header>
   );

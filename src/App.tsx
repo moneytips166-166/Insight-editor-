@@ -23,7 +23,9 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   if (loading)
     return (
       <PhoneFrame>
-        <Loading label="Loading…" />
+        <div className="flex min-h-0 flex-1 items-center justify-center">
+          <Loading label="Loading…" />
+        </div>
       </PhoneFrame>
     );
   if (!user) return <Navigate to="/" replace />;
@@ -46,7 +48,9 @@ export default function App() {
   if (settings?.maintenanceMode) {
     return (
       <PhoneFrame>
-        <MaintenanceScreen />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <MaintenanceScreen />
+        </div>
       </PhoneFrame>
     );
   }
@@ -59,13 +63,17 @@ export default function App() {
         element={
           loading ? (
             <PhoneFrame>
-              <Loading label="Loading…" />
+              <div className="flex min-h-0 flex-1 items-center justify-center">
+                <Loading label="Loading…" />
+              </div>
             </PhoneFrame>
           ) : user ? (
             <Navigate to="/home" replace />
           ) : (
             <PhoneFrame>
-              <ActivationScreen />
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <ActivationScreen />
+              </div>
             </PhoneFrame>
           )
         }

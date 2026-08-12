@@ -33,7 +33,7 @@ export function Stories({ onOpenStory }: Props) {
   };
 
   return (
-    <section className="border-b border-border px-3 py-3" aria-label="Stories">
+    <section className="px-3 pb-2 pt-1" aria-label="Stories">
       <div className="flex gap-3 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {user && (
           <button

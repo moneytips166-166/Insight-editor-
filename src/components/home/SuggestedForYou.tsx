@@ -1,54 +1,46 @@
 import { useState } from "react";
 import { useApp } from "../../contexts/AppContext";
 import { useToast } from "../../contexts/ToastContext";
-import { CheckIcon } from "../common/icons";
+import { DotsIcon } from "../common/icons";
 
-/** "Suggested for you" module — matches the reference Home feed. */
+/** Suggested account card in the home feed — matches the Instagram screenshot. */
 export function SuggestedForYou() {
   const { suggested } = useApp();
   const toast = useToast();
-  const [following, setFollowing] = useState<Record<string, boolean>>({});
-
-  const toggleFollow = (id: string, username: string) => {
-    const next = !following[id];
-    setFollowing((m) => ({ ...m, [id]: next }));
-    toast.show(next ? `You started following @${username}` : `Unfollowed @${username}`);
-  };
+  const [following, setFollowing] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const u = suggested[0];
+  if (!u || hidden) return null;
 
   return (
-    <section className="border-b border-border px-3 py-3" aria-label="Suggested for you">
-      <div className="flex items-center justify-between">
-        <h2 className="text-[14px] font-semibold text-primary">Suggested for you</h2>
+    <section className="pb-5" aria-label="Suggested for you">
+      <header className="flex items-center gap-2.5 px-3 py-2.5">
+        <img src={u.avatar} alt="" className="h-8 w-8 rounded-full object-cover" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[13px] font-semibold text-primary">
+            {u.username}
+            {suggested[1] ? <span className="font-normal text-secondary-ink"> and {suggested[1].username}</span> : null}
+          </p>
+          <p className="text-[12px] text-secondary-ink">Suggested for you</p>
+        </div>
         <button
-          onClick={() => toast.show("See all suggestions")}
-          className="text-[12px] font-semibold text-accent"
+          onClick={() => {
+            setFollowing((v) => !v);
+            toast.show(following ? `Unfollowed @${u.username}` : `Following @${u.username}`);
+          }}
+          className={`h-7 shrink-0 rounded-lg px-3 text-[13px] font-semibold ${
+            following ? "bg-secondary text-primary" : "border border-border text-primary"
+          }`}
         >
-          See all
+          {following ? "Following" : "Follow"}
         </button>
-      </div>
-
-      <div className="mt-3 flex gap-4 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {suggested.map((u) => (
-          <div key={u.id} className="flex w-[104px] shrink-0 flex-col items-center gap-1.5 rounded-xl border border-border p-3">
-            <img src={u.avatar} alt="" className="h-14 w-14 rounded-full object-cover" />
-            <p className="flex max-w-full items-center gap-0.5 truncate text-[12px] font-semibold text-primary">
-              {u.username}
-              {u.verified && <CheckIcon size={11} className="shrink-0 text-accent" />}
-            </p>
-            <p className="w-full truncate text-center text-[10px] text-quaternary">{u.note}</p>
-            <button
-              onClick={() => toggleFollow(u.id, u.username)}
-              className={`w-full rounded-lg py-1 text-[12px] font-bold transition-colors ${
-                following[u.id]
-                  ? "border border-border bg-secondary text-primary"
-                  : "bg-accent text-white hover:bg-accent/90"
-              }`}
-            >
-              {following[u.id] ? "Following" : "Follow"}
-            </button>
-          </div>
-        ))}
-      </div>
+        <button onClick={() => setHidden(true)} className="text-secondary-ink" aria-label="Hide suggestion">
+          <DotsIcon size={20} />
+        </button>
+      </header>
+      <button onClick={() => toast.show(`Suggested @${u.username}`)} className="block w-full bg-secondary">
+        <img src={u.avatar} alt="" className="aspect-[4/5] w-full object-cover" />
+      </button>
     </section>
   );
 }
