@@ -1,0 +1,37 @@
+// Instagram Clone — Insights Edition
+// Firestore security rules (PRD section 10.1)
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Keys - only readable, admin writable
+    match /keys/{keyId} {
+      allow read: if true;
+      allow write: if request.auth != null &&
+                     request.auth.token.admin == true;
+    }
+
+    // Users - read own data, admin can read/write all
+    match /users/{deviceId} {
+      allow read: if request.auth != null &&
+                     (resource.data.deviceId == request.auth.uid ||
+                      request.auth.token.admin == true);
+      allow write: if request.auth != null;
+    }
+
+    // Posts - public read, authenticated write
+    match /posts/{postId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Settings - public read, admin write
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null &&
+                     request.auth.token.admin == true;
+    }
+  }
+}
